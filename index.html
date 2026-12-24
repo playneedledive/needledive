@@ -4,7 +4,7 @@
 <meta name="description" content="A music trivia game where rarer answers win. Seven new prompts every day.">
 <meta property="og:title" content="Needledive"><meta property="og:description" content="A music trivia game where rarer answers win. Seven new prompts every day."><meta property="og:type" content="website">
 <meta name="theme-color" content="#1a0b22"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="canonical" href="https://playneedledive.github.io/"><meta property="og:url" content="https://playneedledive.github.io/"><meta property="og:image" content="https://playneedledive.github.io/preview.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://playneedledive.github.io/needledive/"><meta property="og:url" content="https://playneedledive.github.io/needledive/"><meta property="og:image" content="https://playneedledive.github.io/needledive/preview.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shrikhand&display=swap">
 <style>
@@ -139,6 +139,30 @@ summary::after{content:"";width:9px;height:9px;border:solid #5c5261;border-width
  #stats div{font-size:14px}#stats div+div{padding-left:12px}#results .row{gap:8px}#results .row button{padding:12px 15px;font-size:16px}
  .tierrow{grid-template-columns:minmax(0,1fr)}.more{grid-column:1}summary{padding:12px 14px;gap:11px}.all{padding:4px 14px 20px}
 }
+/* phones: the whole start screen fits without much scrolling */
+button,input,label,summary{touch-action:manipulation}
+@media(max-width:700px){
+ #hero{padding:16px 16px calc(5*19px + 18px)}#intro{gap:14px}#daily{min-height:158px;gap:8px}#dgo{padding:12px 20px;margin-top:4px}
+ #shelf{padding:18px 16px 18px;gap:14px}#shelf>div:first-child h2{font-size:22px}.head{flex-wrap:nowrap;justify-content:space-between}#unlock{flex:none;padding:10px 16px;font-size:16px;min-height:44px;white-space:nowrap}
+ #modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.sleeve{margin-bottom:5px}#modes b{font-size:14px;font-stretch:88%;text-align:center}.locked .sleeve::after{width:28px;height:28px;right:4px;top:4px;background-size:contain}
+ #shelf .row{gap:8px}label.chk{padding:0 14px;font-size:15px}
+ #results>div{padding:18px 16px 28px;gap:18px}.sum{gap:16px}.sum .lp{--s:112px}.sum>div:last-child{gap:8px}#stats div{padding-block:9px}
+}
+@media(max-width:350px){#shelf>div:first-child h2{font-size:18px}#shelf .row{gap:6px}label.chk{padding:0 10px;font-size:14px}}
+/* a phone on its side */
+@media(max-height:480px) and (min-width:701px){
+ #hero{min-height:0;padding:14px max(5vw,16px) calc(5*17px + 16px)}#intro{gap:12px}h1{font-size:60px}#daily{gap:6px}#dgo{padding:12px 24px;font-size:17px;margin-top:2px}
+ #panel{padding:12px 16px}section{gap:12px}.meta{padding-right:112px;min-height:48px;align-items:center}#q,#q.long{font-size:26px}#secs{font-size:42px}#guess{height:48px}form button{min-height:48px;padding:10px 22px}#msg:empty{margin-bottom:-12px}
+ #award{--w:84px}#plus{font-size:72px}#tier{font-size:52px}
+}
+/* the keyboard is open: the question, the answer box and the clock get all the room */
+#game.tight{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.tight #deck,.tight #floor{display:none}.tight #tools{flex-direction:row;top:4px;right:6px}.tight #panel{padding:4px 16px 8px}
+.tight #play{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-content:start;margin:0 auto;animation:none}.tight #play>:not(#msg,#skip){grid-column:1/-1}
+.tight .meta{padding-right:104px;min-height:48px;align-items:center}.tight #secs{font-size:40px}.tight #q{font-size:26px}.tight #q.long{font-size:23px}
+.tight form{padding:5px;box-shadow:none;margin:4px 0 0}.tight #guess{height:46px;font-size:19px;padding-left:18px}.tight form button{min-height:46px;padding:8px 20px;font-size:17px}
+.tight #msg,.tight #msg:empty{margin:0;align-self:center;font-size:16px;line-height:1.25;min-height:0}.tight #skip{align-self:center;padding:8px 0}
+@media(min-width:701px){.tight #play{max-width:none;gap:2px 14px}.tight .meta{min-height:44px}.tight #q,.tight #q.long{font-size:21px}.tight #tools{top:0}.tight #panel{padding-top:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="home">
@@ -357,7 +381,7 @@ async function start(mode){try{await ready}catch{$('load').textContent="The arch
  if(old&&old.ids.every(P))S=old;else S={v:7,view:'play',mode,day:mode==='daily'?today():0,ids:mode==='daily'?drawDaily(today()):draw(mode),i:0,res:[],left:SECS,relax:$('relax').checked};render()}
 function render(anim){clearInterval(timer);const h=S.view==='home',e=S.view==='end',D=document.body.dataset;$('home').hidden=!h;$('results').hidden=!e;$('game').hidden=h||e;if(S.mode&&!h){D.m=S.mode;stage(S.mode)}else delete D.m;
  if(S.view==='reveal'&&S.res.at(-1).pts)D.t=S.res.at(-1).pts;else delete D.t;
- for(const s of['play','reveal'])$(s).hidden=s!==S.view;$('panel').scrollTop=$('results').scrollTop=0;if(!h&&!e)record(anim);if(!h)keep();({home,play,reveal,end})[S.view]();beat()}
+ for(const s of['play','reveal'])$(s).hidden=s!==S.view;$('panel').scrollTop=$('results').scrollTop=0;if(!h&&!e)record(anim);if(!h)keep();({home,play,reveal,end})[S.view]();fit();beat()}
 function home(){const b=store.get('best6',{}),own=owns();$('unlock').hidden=own;$('modes').classList.toggle('locked',!own);
  $('modes').innerHTML=Object.entries(MODES).map(([k,[n,c]])=>`<button data-m="${k}"><span class="sleeve" style="--c:${c}"><svg viewBox="0 0 200 200" aria-hidden="true">${ART[k]()}</svg></span><b>${n}</b>${own&&b[k]?`<small>Best: ${b[k]}</small>`:''}</button>`).join('');
  const d=saved(),now=new Date,done=d?.view==='end'||d?.res.length===R,n=streak(),t=d?score(d.res):0;
@@ -365,12 +389,19 @@ function home(){const b=store.get('best6',{}),own=owns();$('unlock').hidden=own;
  $('dtext').textContent=done?`You scored ${t} today. Next one in ${nextIn()}.`:d?`You're on prompt ${Math.min(R,d.res.length+1)} of ${R}, with ${t} points.`:'Seven prompts. Name the rarest answer you can.';
  $('dgo').textContent=done?'See your results':d?'Carry on':'Play today’s spin';$('dstreak').textContent=n>1?`${n} days in a row${done?'':'. Keep it going.'}`:'';hero()}
 // the five award metals sweep in under the title, bend around the record and leave through the roof
-function hero(){const H=$('hero'),w=H.clientWidth,h=H.clientHeight;if(!w)return;const sm=w<700,th=sm?24:Math.max(24,Math.min(32,h*.056)),R0=sm?Math.min(150,w*.37):Math.min(w*.235,(h-5*th)*.47),gap=sm?12:20,cy=h-5*th-gap-R0,cx=sm?w-R0*.42:w-Math.max(w*.05,16)-R0-5*th-gap+(w<1000?5*th:0);
+function hero(){const H=$('hero'),w=H.clientWidth,h=H.clientHeight;if(!w)return;const sm=w<700,th=sm?19:innerHeight<481?17:Math.max(24,Math.min(32,h*.056)),R0=sm?Math.min(125,w*.32):Math.min(w*.235,(h-5*th)*.47),gap=sm?12:20,cy=h-5*th-gap-R0,cx=sm?w-R0*.42:w-Math.max(w*.05,16)-R0-5*th-gap+(w<1000?5*th:0);
  $('hlp').style.cssText=`--s:${2*R0}px;left:${cx-R0}px;top:${cy-R0}px`;H.style.setProperty('--room',(cx-R0)+'px');
  if($('stripes').dataset.k===w+'x'+h)return;$('stripes').dataset.k=w+'x'+h;let o='',l='';for(let t=1;t<=5;t++){const y=h-5*th+th*(t-.5),q=y-cy,c=METAL[t],len=cx+1.6*q+cy+60;
   o+=`<linearGradient id="m${t}" gradientUnits="userSpaceOnUse" x1="0" y1="${h}" x2="${w}" y2="0">${[0,.18,.3,.5,.62,.8,1].map((p,i)=>`<stop offset="${p}" stop-color="${i%2?['','#ffd9b8','#fff','#fff2b5','#fff','#f0feff'][t]:c}"/>`).join('')}</linearGradient>`;
   l+=`<path class="lane" style="--len:${len.toFixed(0)}" d="M-20 ${y}H${cx}A${q} ${q} 0 0 0 ${cx+q} ${cy}V-20" fill="none" stroke="url(#m${t})" stroke-width="${th+.6}"/><text x="${Math.max(w*.05,16)}" y="${y+5}">${AW[t]}, ${VAL[t]} points</text>`}
  $('stripes').innerHTML=`<defs>${o}</defs>${l}`;$('stripes').setAttribute('viewBox',`0 0 ${w} ${h}`)}
+// The phone keyboard covers the page instead of shrinking it, so the question screen is sized to what's left above it.
+const VV=window.visualViewport;
+function fit(){const g=$('game'),on=S?.view==='play'&&!$('play').hidden&&(!VV||VV.scale<1.05),h=VV?VV.height:innerHeight;
+ g.style.height=on&&h<innerHeight-1?h+'px':'';g.style.top=on&&VV?.offsetTop?VV.offsetTop+'px':'';g.classList.toggle('tight',on&&h<(innerWidth>700?260:430))}
+for(const e of['resize','scroll'])VV?.addEventListener(e,fit);addEventListener('resize',fit);
+// tapping these must not close the keyboard first, or the button would move from under the finger
+for(const b of[$('f').querySelector('button'),$('skip'),$('mute')])b.addEventListener('mousedown',e=>e.preventDefault());
 const ro=new ResizeObserver(hero);ro.observe($('hero'));
 setInterval(()=>{if(S.view==='home'&&!document.hidden&&POOL)home()},3e4);
 function play(){const p=P(S.ids[S.i]);warm(p.k);
@@ -398,7 +429,7 @@ const worth=x=>{const i=Math.min(4,Math.floor(x));return VAL[i]+(VAL[i+1]-VAL[i]
 function fill(){const x=S.res.at(-1),p=P(x.id),a=p.list[x.i];$('said').textContent=a?`${a.t}${a.by?` by ${a.by}`:''}`:'No points this time';$('miss').textContent=x.pts?'':x.why.replace(/\.$/,'');$('next').textContent=S.i===R-1?'See your results':'Next prompt'}
 function sink(t,done){const g=$('game'),arm=$('arm'),plus=$('plus'),B=[...$('bands').children],W=23.2,out=192;let lvl=0,over=false,t0,said=-1,hung=-1,roll,hitAt=-9;
  dry();fill();$('reveal').dataset.l='';$('tell').textContent='';plus.textContent='+0';B.forEach(e=>e.setAttribute('stroke-width',0));
- $('play').hidden=true;$('reveal').hidden=false;$('panel').scrollTop=0;$('guess').blur();g.classList.remove('low');
+ $('play').hidden=true;$('reveal').hidden=false;$('panel').scrollTop=0;$('guess').blur();fit();g.classList.remove('low');
  arm.style.transition='transform .34s cubic-bezier(.3,0,.3,1)';arm.style.transform='rotate(-4deg) scale(1.07)';
  try{bus?.gain.setTargetAtTime(.02,ac.currentTime,.12)}catch{} // the band stops playing
  const clean=()=>{over=true;roll?.();removeEventListener('keydown',key,true);g.onpointerdown=null;g.classList.remove('sinking','hang');arm.style.transition=arm.style.transform=$('hush').style.opacity=$('rig').style.translate=plus.style.transform=''};
